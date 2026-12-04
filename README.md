@@ -8,6 +8,8 @@ It's just a GitHub repo for me to try out stuff and develop GitHub Actions.
 
 It also tests GitHub Apps and their webhooks.
 
+Artifact Viewer links code changes to their coverage reports.
+
 The production GitHub App is tested here too.
 
 Just because I can't do that locally. 🤷
