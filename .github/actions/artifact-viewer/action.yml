@@ -8,7 +8,7 @@ inputs:
     description: Path of the test workflow.
     default: .github/workflows/test.yml
   coverage-job:
-    description: Name of the job that enforces the coverage threshold.
+    description: Name of the job that uploads coverage and enforces the threshold.
     default: coverage-combine
 runs:
   using: composite
@@ -38,15 +38,18 @@ runs:
               ...source, attempt_number: run.run_attempt, per_page: 100,
             });
             const matching = jobs.filter(job => job.name === process.env.COVERAGE_JOB);
+            // A partial rerun can leave the original coverage job and status in place.
+            if (matching.length === 0 && run.run_attempt > 1) return;
             if (matching.length !== 1 || !['success', 'failure'].includes(matching[0].conclusion)) {
               throw new Error('Coverage job did not finish with a result.');
             }
+            const [job] = matching;
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
               ...source, per_page: 100,
             });
             function artifactUrl(name) {
-              const artifact = artifacts.filter(a => a.name === name && !a.expired)
-                .sort((a, b) => b.id - a.id)[0];
+              const artifact = artifacts.find(a => a.name === name && !a.expired &&
+                a.created_at >= job.started_at && a.created_at <= job.completed_at);
               if (!artifact) throw new Error('Missing artifact: ' + name);
               return new URL('/artifacts/' + repo.owner + '/' + repo.repo + '/' + artifact.id + '/',
                 process.env.VIEWER_URL).href;
@@ -60,7 +63,7 @@ runs:
             if (!Number.isFinite(coverage) || coverage < 0 || coverage > 100) {
               throw new Error('Expected a coverage percentage between 0 and 100.');
             }
-            state = matching[0].conclusion;
+            state = job.conclusion;
             description = 'Coverage ' + coverage + '%';
           } catch (error) {
             core.setFailed(error.message);
