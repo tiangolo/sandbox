@@ -9,6 +9,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      coverage: ${{ steps.changes.outputs.coverage }}
     strategy:
       matrix:
         python-version:
@@ -16,6 +21,16 @@ jobs:
       fail-fast: false
 
     steps:
+      - name: Check whether the PR needs coverage
+        if: github.event_name == 'pull_request'
+        id: changes
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            coverage:
+              - '**/*.py'
+              - 'pyproject.toml'
+              - '.github/workflows/test.yml'
       - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
         with:
           persist-credentials: false
@@ -45,6 +60,7 @@ jobs:
           include-hidden-files: true
   coverage-combine:
     needs: [test]
+    if: github.event_name != 'pull_request' || needs.test.outputs.coverage == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -105,3 +121,4 @@ jobs:
         uses: re-actors/alls-green@release/v1
         with:
           jobs: ${{ toJSON(needs) }}
+          allowed-skips: coverage-combine

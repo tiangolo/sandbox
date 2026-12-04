@@ -7,7 +7,6 @@ rules:
       - deploy-docs.yml
       - issue-manager.yml
       - notify-translations.yml
-      - smokeshow.yml
   excessive-permissions:
     ignore:
       - build-a-commit.yml

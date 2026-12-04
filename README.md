@@ -1,6 +1,6 @@
 # Tiangolo's GitHub Actions Sandbox 😺
 
-[![Coverage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fartifact-viewer-dev.fastapicloud.dev%2Flatest%2Ftiangolo%2Fsandbox%2Ftest.yml%2Fcoverage-summary%2Fsummary.json&query=%24.coverage&label=coverage&suffix=%25)](https://artifact-viewer-dev.fastapicloud.dev/latest/tiangolo/sandbox/test.yml/coverage-html/)
+[![Coverage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fartifact-viewer-dev.fastapicloud.dev%2Flatest%2Ftiangolo%2Fsandbox%2Ftest.yml%2Fcoverage-summary%2Fsummary.json&query=%24.coverage&label=coverage&suffix=%25&color=%2334D058)](https://artifact-viewer-dev.fastapicloud.dev/latest/tiangolo/sandbox/test.yml/coverage-html/)
 
 This is not useful for you.
 
