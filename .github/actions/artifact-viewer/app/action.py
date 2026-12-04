@@ -51,7 +51,7 @@ def report(api: httpx2.Client, run: dict, repository: str) -> None:
     try:
         jobs = list_items(api, f"{run_path}/attempts/{attempt}/jobs", "jobs")
         matching = [
-            job for job in jobs if job["name"] == os.environ["INPUT_COVERAGE-JOB"]
+            job for job in jobs if job["name"] == os.environ["INPUT_COVERAGE_JOB"]
         ]
         # A partial rerun can leave the original coverage job and status in place.
         if not matching and attempt > 1:
@@ -69,7 +69,7 @@ def report(api: httpx2.Client, run: dict, repository: str) -> None:
                 and job["started_at"] <= artifact["created_at"] <= job["completed_at"]
             ):
                 artifacts.setdefault(artifact["name"], artifact["id"])
-        base = f"{os.environ['INPUT_VIEWER-URL'].rstrip('/')}/artifacts/{repository}"
+        base = f"{os.environ['INPUT_VIEWER_URL'].rstrip('/')}/artifacts/{repository}"
         target = f"{base}/{artifacts['coverage-html']}/"
         coverage = read_coverage(f"{base}/{artifacts['coverage-summary']}/summary.json")
     except Exception:

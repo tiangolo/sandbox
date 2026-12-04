@@ -25,4 +25,4 @@ jobs:
           sparse-checkout: .github/actions/artifact-viewer
       - uses: ./.github/actions/artifact-viewer
         with:
-          viewer-url: https://artifact-viewer-dev.fastapicloud.dev
+          viewer_url: https://artifact-viewer-dev.fastapicloud.dev
