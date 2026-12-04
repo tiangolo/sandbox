@@ -1,0 +1,28 @@
+name: Artifact Viewer coverage status
+
+on: # zizmor: ignore[dangerous-triggers] -- only the default branch action runs; PR artifacts are read as data.
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  coverage-status:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      statuses: write
+    steps:
+      # The unpublished action fixture lives on the trusted default branch.
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/actions/artifact-viewer
+      - uses: ./.github/actions/artifact-viewer
+        with:
+          viewer-url: https://artifact-viewer-dev.fastapicloud.dev

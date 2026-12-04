@@ -69,12 +69,29 @@ jobs:
       - run: coverage report
       - run: coverage html --show-contexts --title "Coverage for ${{ github.sha }}"
 
+      - name: Write coverage percentage
+        run: |
+          total=$(coverage report --format=total --precision=2)
+          printf '{"coverage": %s}\n' "$total" > summary.json
+      - name: Store coverage summary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-summary
+          path: summary.json
+
       - name: Store coverage html
+        id: coverage-html
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: coverage-html
           path: htmlcov
           include-hidden-files: true
+
+      - name: Link to the coverage report
+        env:
+          ARTIFACT_ID: ${{ steps.coverage-html.outputs.artifact-id }}
+        run: echo "[Open coverage report](https://artifact-viewer-dev.fastapicloud.dev/artifacts/$GITHUB_REPOSITORY/$ARTIFACT_ID/)" >> "$GITHUB_STEP_SUMMARY"
+      - run: coverage report --fail-under=100
 
   # https://github.com/marketplace/actions/alls-green#why
   check:  # This job does nothing and is only used for the branch protection
