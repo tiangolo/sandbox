@@ -11,63 +11,7 @@ inputs:
     description: Name of the job that uploads coverage and enforces the threshold.
     default: coverage-combine
 runs:
-  using: composite
-  steps:
-    - name: Post coverage status
-      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-      env:
-        VIEWER_URL: ${{ inputs.viewer-url }}
-        TEST_WORKFLOW: ${{ inputs.workflow }}
-        COVERAGE_JOB: ${{ inputs.coverage-job }}
-      with:
-        script: |
-          const run = context.payload.workflow_run;
-          if (context.eventName !== 'workflow_run' || context.payload.action !== 'completed') {
-            throw new Error('Use this action in a completed workflow_run workflow.');
-          }
-          if (run.path !== process.env.TEST_WORKFLOW || !['pull_request', 'push'].includes(run.event)) {
-            return;
-          }
-          const repo = context.repo;
-          const source = { ...repo, run_id: run.id };
-          let state = 'error';
-          let description = 'Coverage report unavailable';
-          let target = run.html_url;
-          try {
-            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
-              ...source, attempt_number: run.run_attempt, per_page: 100,
-            });
-            const matching = jobs.filter(job => job.name === process.env.COVERAGE_JOB);
-            // A partial rerun can leave the original coverage job and status in place.
-            if (matching.length === 0 && run.run_attempt > 1) return;
-            if (matching.length !== 1 || !['success', 'failure'].includes(matching[0].conclusion)) {
-              throw new Error('Coverage job did not finish with a result.');
-            }
-            const [job] = matching;
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-              ...source, per_page: 100,
-            });
-            function artifactUrl(name) {
-              const artifact = artifacts.find(a => a.name === name && !a.expired &&
-                a.created_at >= job.started_at && a.created_at <= job.completed_at);
-              if (!artifact) throw new Error('Missing artifact: ' + name);
-              return new URL('/artifacts/' + repo.owner + '/' + repo.repo + '/' + artifact.id + '/',
-                process.env.VIEWER_URL).href;
-            }
-            target = artifactUrl('coverage-html');
-            const { execFileSync } = require('node:child_process');
-            const data = execFileSync('curl', ['--fail', '--silent', '--show-error', '--max-time', '45',
-              '--max-filesize', '4096', artifactUrl('coverage-summary') + 'summary.json'],
-              { encoding: 'utf8', maxBuffer: 4096 });
-            const { coverage } = JSON.parse(data);
-            if (!Number.isFinite(coverage) || coverage < 0 || coverage > 100) {
-              throw new Error('Expected a coverage percentage between 0 and 100.');
-            }
-            state = job.conclusion;
-            description = 'Coverage ' + coverage + '%';
-          } catch (error) {
-            core.setFailed(error.message);
-          }
-          await github.rest.repos.createCommitStatus({
-            ...repo, sha: run.head_sha, context: 'coverage', state, description, target_url: target,
-          });
+  using: docker
+  image: Dockerfile
+  env:
+    GITHUB_TOKEN: ${{ github.token }}
