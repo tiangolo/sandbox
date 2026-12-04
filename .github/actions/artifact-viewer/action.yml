@@ -10,8 +10,9 @@ inputs:
   coverage-job:
     description: Name of the job that uploads coverage and enforces the threshold.
     default: coverage-combine
+  token:
+    description: GitHub token for reading the workflow run and posting the commit status.
+    default: ${{ github.token }}
 runs:
   using: docker
   image: Dockerfile
-  env:
-    GITHUB_TOKEN: ${{ github.token }}

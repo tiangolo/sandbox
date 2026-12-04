@@ -95,7 +95,7 @@ def main() -> None:
     repository = os.environ["GITHUB_REPOSITORY"]
     with httpx2.Client(
         base_url=f"{os.environ['GITHUB_API_URL']}/repos/{repository}/",
-        headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"},
+        headers={"Authorization": f"Bearer {os.environ['INPUT_TOKEN']}"},
         timeout=30,
     ) as api:
         report(api, run, repository)
